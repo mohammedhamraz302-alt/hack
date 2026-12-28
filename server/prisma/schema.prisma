@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Goal {
+  FAT_LOSS
+  MUSCLE_GAIN
+  ENDURANCE
+  GENERAL_HEALTH
+}
+
+enum InsightType {
+  TREND
+  CORRELATION
+  WARNING
+  WIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  age          Int?
+  sex          String?
+  heightCm     Int?
+  weightKg     Float?
+  goal         Goal     @default(GENERAL_HEALTH)
+  createdAt    DateTime @default(now())
+  logs         DailyLog[]
+  snapshots    TwinSnapshot[]
+  insights     Insight[]
+  scenarios    Scenario[]
+  wearableConnections WearableConnection[]
+}
+
+model WearableConnection {
+  id           String   @id @default(cuid())
+  userId       String
+  provider     String
+  connected    Boolean  @default(true)
+  lastSyncedAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, provider])
+  @@index([userId, lastSyncedAt])
+}
+
+model DailyLog {
+  id               String @id @default(cuid())
+  userId           String
+  date             DateTime
+  source           String?
+  sourceSyncedAt   DateTime?
+  sleepHrs         Float
+  sleepQuality     Int
+  bedtime          String
+  steps            Int
+  sitHrs           Float
+  workoutMin       Int
+  workoutIntensity Int
+  calories         Int
+  proteinG         Int
+  carbsG           Int
+  fatG             Int
+  waterL           Float
+  caffeineMg       Int
+  alcoholUnits     Float
+  stress           Int
+  mood             Int
+  focusHrs         Float
+  screenHrs        Float
+  restingHr        Int
+  hrv              Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  snapshot         TwinSnapshot?
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model TwinSnapshot {
+  id             String @id @default(cuid())
+  userId         String
+  dailyLogId     String @unique
+  date           DateTime
+  nervousScore   Int
+  cardioScore    Int
+  muscularScore  Int
+  skeletalScore  Int
+  respiratoryScore Int
+  digestiveScore Int
+  overallScore   Int
+  energyLevel    Int
+  recoveryPct    Int
+  postureRisk    Int
+  fitnessTrend   Float
+  reasonsJson    Json
+  chainsJson     Json
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  log            DailyLog @relation(fields: [dailyLogId], references: [id], onDelete: Cascade)
+  @@index([userId, date])
+}
+
+model Insight {
+  id             String @id @default(cuid())
+  userId         String
+  date           DateTime
+  type           InsightType
+  title          String
+  body           String
+  relatedSystems Json
+  severity       String
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, date])
+}
+
+model Scenario {
+  id            String @id @default(cuid())
+  userId        String
+  name          String
+  baseDate      DateTime
+  overridesJson Json
+  resultJson    Json
+  createdAt     DateTime @default(now())
+  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, baseDate])
+}

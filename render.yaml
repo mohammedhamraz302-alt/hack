@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: bodyverse
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm --workspace server run prisma:generate && npm run build
+    startCommand: npm --workspace server run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:/tmp/bodyverse.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: USE_LLM_NARRATION
+        value: "false"

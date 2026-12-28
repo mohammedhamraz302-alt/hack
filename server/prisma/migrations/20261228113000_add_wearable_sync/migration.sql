@@ -1,0 +1,2 @@
+ALTER TABLE "DailyLog" ADD COLUMN "source" TEXT;
+ALTER TABLE "DailyLog" ADD COLUMN "sourceSyncedAt" DATETIME;
